@@ -9,6 +9,7 @@ Fixes from the v0.3 validation runs (the v0.3 runs used v0.3 without these).
 - **check_source.py:** reports packages and class files in the folder that are loaded only in commented-out lines.
 - **Authors** line in SKILL.md and every script.
 - Reviewers work in a new, empty folder.
+- Corrected the v0.3 example about a word lost after a figure: it was a word placed on the other side of the float, not a typesetting error.
 
 ## v0.3 (2026-12-03)
 Fixes from the v0.2 validation run.
