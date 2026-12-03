@@ -1,5 +1,16 @@
 # Changelog — cms-paper-review
 
+## v0.2 (2026-12-03)
+Fixes from the first validation run (tests/, 2026-12-03; 0 false comments in 97 graded, 10 problems in the skill).
+- **New checks:** `check_bib.py` (missing, duplicate, placeholder references; the same paper under two keys) and `check_source.py` (what arXiv publishes with the source: notes in comments, commented-out sections, unused files). New shared helper `latex_files.py`.
+- **Compile step** for LaTeX input; read the log.
+- **Rewritten `check_style.py`:** follows `\input`, skips comments and comment environments; reports the minority spelling form (-ise/-ize, modelling/modeling, ...); acronyms used before or without a definition; a/an before acronyms; figure-reference style; LaTeX slips (`$3x3$`, bars outside math, `{\textsc X}`, `Fig~`, space before `~`); macros defined but unused. Noisy rules removed; CMS word rules only with `--cms`. Stops at the reference list for PDF text.
+- **Rewritten `extract_pdf.py`:** margin line numbers only when really present; otherwise page and paragraph locations; based on pdftotext.
+- **Fix rules:** proposed LaTeX uses only macros the draft defines; no fix may point to commented-out text; check a quantitative claim against its figure and ask how it was computed before asking to drop it; one passage per "Original" quote; the user's file name wins.
+- **Classification:** reference problems Type B, reference formatting Type A; caption-versus-figure disagreements Type B, caption wording Type A.
+- **Inputs:** guidance per input type; Overleaf prefers the source zip and documents the editor method and fingerprint check.
+- **Checklist:** more CMS house-style rules marked [CMS only]; lessons from validation runs.
+
 ## v0.1 (2026-12-03)
 First version, built and refined in chat.
 - Type A = English, style and formatting (including figures); Type B = everything else.

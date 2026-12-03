@@ -7,7 +7,7 @@ Condensed from the CMS PubComm "Guidelines for Authors" (twiki CMS/Internal/PubG
 ## General style
 - Clear, concise English that a non-native speaker can follow. Familiar words, short sentences, few acronyms, all symbols defined.
 - Introduce a concept before using it. State the measured numbers before drawing conclusions from them.
-- Avoid emphasis (italics, bold) in running text.
+- **[CMS only]** Avoid emphasis (italics, bold) in running text.
 - **[CMS only]** Do not adapt the draft to a journal's conventions ("Tab. 1" etc.); follow the CMS style.
 - **Self-plagiarism**: no verbatim reuse of text from earlier published CMS papers (especially the introduction). Exception: the standard detector description text.
 
@@ -21,7 +21,7 @@ Condensed from the CMS PubComm "Guidelines for Authors" (twiki CMS/Internal/PubG
 - Avoid words that mean different things across the Atlantic ("quite").
 
 ## Voice and tense
-- Mix active and passive in the body. **Abstract and Summary in passive voice.**
+- Mix active and passive in the body. **[CMS only]** Abstract and Summary in passive voice.
 - Present tense by default; past tense where natural ("The data were collected...").
 - Abstract: present tense ("Results are presented"). Summary: present perfect, past, or present.
 
@@ -120,11 +120,11 @@ Condensed from the CMS PubComm "Guidelines for Authors" (twiki CMS/Internal/PubG
 | measurement of X production | measurement of the X production cross section / properties |
 | cross section times branching fraction | the product of the cross section and branching fraction, $\mathcal{B}\sigma$ |
 | a 95% CL | 95% CL (or "the 95% CL") |
-| Standard Model | standard model |
+| Standard Model | standard model **[CMS only]**; elsewhere either form, used consistently |
 | charm, charm mass | charm quark, charm quark mass (or c quark) |
 
 ## Cross-references
-- "Figure 3" at sentence start, "Fig. 3" elsewhere; "Equation (1)" / "Eq. (1)"; "Table", "Section", "Appendix" always spelled out. Plurals "Figs.", "Eqs.".
+- "Figure 3" at sentence start, "Fig. 3" elsewhere (**[CMS only]**; in other drafts, flag only inconsistent use); "Equation (1)" / "Eq. (1)"; "Table", "Section", "Appendix" always spelled out. Plurals "Figs.", "Eqs.".
 - Lowercase when no number: "the following section".
 - Non-breaking space: `Fig.~\ref{}`, `Eq.~(\ref{})`, `~\cite{}`.
 - Subplots: "Fig. 1 (left)" or "(upper)"/"(lower)" (avoid "top"/"bottom" when quarks are discussed).
@@ -158,3 +158,8 @@ Condensed from the CMS PubComm "Guidelines for Authors" (twiki CMS/Internal/PubG
 
 ## Acknowledgements
 - **[CMS only]** Not required in CWR or final-reading drafts; the Publications Office inserts the latest version.
+
+## Lessons from validation runs
+- Check every caption against its figure: ranges, samples, panel labels, colours and numbers quoted in the text (found only by looking at the page images).
+- Check claims of the form "all", "only", "first", "order of magnitude": the draft often says something weaker elsewhere.
+- Text promised by the introduction or abstract (a roadmap, conclusions, a proposal) must exist in the compiled paper, not only in comments.
