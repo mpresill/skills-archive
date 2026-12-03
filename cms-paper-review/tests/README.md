@@ -9,3 +9,4 @@ This repository is public. Never commit drafts or reviews of papers that are not
 
 | Date | Paper | Inputs | Skill version | Result summary |
 |---|---|---|---|---|
+| 2026-12-03 | Embargoed phenomenology roadmap (details after arXiv posting) | PDF, LaTeX, Overleaf | v0.1 | 0 false in 97 graded comments; 10 fixes identified for v0.2. Run folder in `_embargoed/`. |
