@@ -1,6 +1,6 @@
 {
   "repo_version": "1.0",
-  "last_updated": "2026-09-17",
+  "last_updated": "2026-12-03",
   "archive_type": "personal",
   "skills": [
     {
@@ -8,6 +8,11 @@
       "version": "1.0",
       "status": "published",
       "claude_science_id": "skill_019bfsRfnmWaWCxMYuiZsVZV"
+    },
+    {
+      "name": "cms-paper-review",
+      "version": "0.1",
+      "status": "testing"
     }
   ]
 }

@@ -1,0 +1,11 @@
+# Test log — cms-paper-review
+
+Each test run gets one folder: `tests/YYYY-MM-DD_<short-name>/`, containing:
+- `setup.md` — paper used, skill version (git commit), mode and flags, input type (pdf / latex / overleaf), who ran it and where (chat, Claude Code, Chrome).
+- `review_<input>.txt` — the review file the skill produced for each input type.
+- `evaluation.md` — what was checked and the result: comments that were correct, false positives, missed issues, wrong line locations, Type A/B misclassifications, and differences between input types.
+
+This repository is public. Never commit drafts or reviews of papers that are not public yet (CMS internal drafts, papers before arXiv). Put those runs in `tests/_embargoed/<run>/`: git ignores that folder. Once the paper is on the arXiv, move the run folder up into `tests/` and commit it.
+
+| Date | Paper | Inputs | Skill version | Result summary |
+|---|---|---|---|---|

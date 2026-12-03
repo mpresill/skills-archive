@@ -3,3 +3,7 @@ __pycache__/
 .DS_Store
 *.egg-info/
 .venv/
+
+# Test runs on papers that are not public yet: never committed.
+# Move a run out of _embargoed/ once the paper is on the arXiv.
+**/tests/_embargoed/
