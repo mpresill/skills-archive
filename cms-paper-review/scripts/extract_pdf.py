@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Extract the text of a paper PDF with locations a reviewer can cite.
 
+Authors: Matteo Presilla, with Claude (Anthropic) as co-author. Part of the cms-paper-review skill
+(https://github.com/mpresill/skills-archive).
+
 Usage: python3 extract_pdf.py draft.pdf > draft.txt
 
 Two cases, detected automatically:
@@ -61,7 +64,7 @@ def margin_numbers(pdf):
 
 def page_lines(page):
     out = []
-    for l in page.extract_text_lines(layout=False, strip=True, return_chars=True):
+    for l in page.extract_text_lines(layout=False, strip=True, return_chars=True, x_tolerance=1.2):
         sizes = [c["size"] for c in l["chars"] if c["text"].strip()]
         if not sizes:
             continue
@@ -90,7 +93,7 @@ def paragraphs(pdf):
             text = l["text"]
             if re.fullmatch(r"\d{1,3}", text) and l["top"] > 0.85 * pdf.pages[p - 1].height:
                 continue  # page number
-            small = l["size"] < body - 0.8
+            small = l["size"] < 0.8 * body or (len(text) < 40 and not re.search(r"[A-Za-z]{3,}", text))
             heading = l["size"] > body + 0.8 and len(text) < 120
             if small and not (kind == "caption" and prev is not None and l["top"] - prev["top"] < 2 * step):
                 figure_text.append(text)

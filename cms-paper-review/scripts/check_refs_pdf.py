@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Check the reference list of a PDF when no LaTeX source is available.
 
+Authors: Matteo Presilla, with Claude (Anthropic) as co-author. Part of the cms-paper-review skill
+(https://github.com/mpresill/skills-archive).
+
 Usage: python3 check_refs_pdf.py draft.pdf
 
 Finds the "References" section, splits it into numbered entries ([1], [2], ...)

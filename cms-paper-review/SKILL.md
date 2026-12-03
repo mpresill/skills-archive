@@ -5,6 +5,8 @@ description: Review a paper draft (PDF or LaTeX) in "CMS style review" — Type 
 
 # Paper review in CMS style
 
+**Authors:** Matteo Presilla, with Claude (Anthropic) as co-author. Questions and feedback: Matteo Presilla, via the [skills-archive](https://github.com/mpresill/skills-archive) repository.
+
 Produce reviewer comments on a paper draft in the style of a CMS collaboration-wide review (CWR): **Type A** for English, style and formatting, including figures; **Type B** for everything else (analysis strategy, physics content, paper structure, emphasis, additions and removals). Every comment carries a concrete fix that the authors can paste in.
 
 ## Which rules apply
@@ -57,6 +59,7 @@ Which input gives what (from the first validation run):
 
 ### PDF
 - Extract the text: `python3 scripts/extract_pdf.py draft.pdf > draft.txt`. If the draft prints margin line numbers, each line is `[p3 L112] ...`: cite `L112`. If not, each body paragraph is `[p3 ¶2] ...`: cite `p3, para 2`. Headings, captions and text inside figures are labelled separately (`[p3 heading]`, `[p3 caption]`, `[p3 figure text]`) and are not counted as paragraphs; cite a caption as `p3, Fig. 1 caption`.
+- Work in a new, empty folder (for example `mktemp -d`) so files from earlier work cannot mix in.
 - Render every page to an image at 150 dpi (`pdftoppm -r 150 -png draft.pdf page`) and look at all of them: figures, captions, axis labels, tables, panel labels. Zoom in (render the page again at 300 dpi, or crop) wherever a legend, a colour or a small label matters.
 - References: `python3 scripts/check_refs_pdf.py draft.pdf` finds placeholders and the same paper cited twice from the printed reference list.
 - Quotes must be findable with Ctrl+F in a PDF viewer: never quote across subscripts, symbols or a figure. `scripts/check_quotes.py` checks this (step 5).
@@ -91,7 +94,7 @@ Which input gives what (from the first validation run):
 4. **Write the comments** in the output format below, ordered by location within each type.
 5. **Check your own fixes** before delivering:
    - each replacement is grammatical, keeps the meaning (in `language` mode, exactly), and introduces no new guideline violation;
-   - each "Original" quote is findable verbatim at its location: run `python3 scripts/check_quotes.py review.txt <project folder | draft.pdf>` and fix every problem it reports;
+   - each "Original" quote, and each quote in an "Also at" line, is findable verbatim at its location: run `python3 scripts/check_quotes.py review.txt <project folder | draft.pdf>` and fix every problem it reports;
    - proposed LaTeX uses only macros the draft defines;
    - no fix points to text that is commented out or removed (for example "see the dataset proposed in Section 6" when that proposal is in a comment block); if the removed text is needed, say so as a Type B comment instead;
    - before asking to drop or weaken a quantitative claim (a significance, an uncertainty, "statistically significant"), check it against the figure or table that supports it. If it may be right, ask how it was computed instead of asking to remove it;

@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Check what a LaTeX project would publish with its source on arXiv.
 
+Authors: Matteo Presilla, with Claude (Anthropic) as co-author. Part of the cms-paper-review skill
+(https://github.com/mpresill/skills-archive).
+
 Usage: python3 check_source.py <project folder>
 
 arXiv distributes the LaTeX source, comments included. This lists:
@@ -88,6 +91,14 @@ def main():
                        or os.path.basename(g) in (name, os.path.splitext(name)[0]) for g in graphics):
                     continue
             print(f"   {r}")
+    print("\n== Packages or classes in the folder that are loaded only in commented-out lines")
+    live = " ".join(strip_comments(read(f)) for f in used)
+    for root, dirs, files in os.walk(folder):
+        for name in files:
+            if name.endswith((".sty", ".cls")):
+                stem = os.path.splitext(name)[0]
+                if not re.search(r"\\(?:usepackage|RequirePackage|documentclass)(?:\[[^\]]*\])?\{[^}]*\b" + re.escape(stem) + r"\b", live):
+                    print(f"   {os.path.relpath(os.path.join(root, name), folder)}")
     print("\nSuggestion: run arxiv_latex_cleaner on a copy of the project before uploading.")
 
 

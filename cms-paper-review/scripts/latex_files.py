@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Shared helpers: find the files a LaTeX project actually compiles, and strip comments.
 
+Authors: Matteo Presilla, with Claude (Anthropic) as co-author. Part of the cms-paper-review skill
+(https://github.com/mpresill/skills-archive).
+
 Used by check_style.py, check_bib.py and check_source.py. Not meant to be run alone.
 """
 import os

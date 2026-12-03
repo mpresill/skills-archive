@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Check that every "Original:" quote in a review can be found at its location.
 
+Authors: Matteo Presilla, with Claude (Anthropic) as co-author. Part of the cms-paper-review skill
+(https://github.com/mpresill/skills-archive).
+
 Usage:
   python3 check_quotes.py review.txt <project folder | main.tex>    LaTeX source
   python3 check_quotes.py review.txt draft.pdf                       PDF
@@ -43,6 +46,8 @@ def comments(review):
         quotes = re.findall(r'^Original:\s*"(.*)"\s*$', body, re.M)
         if quotes:
             yield m.group(1), m.group(2).strip(), quotes
+        for where, q in re.findall(r'^Also at\s+([^:]+?):\s*"(.*?)"\s*->', body, re.M):
+            yield m.group(1) + " (also at)", where.strip(), [q]
 
 
 def main():
@@ -72,6 +77,12 @@ def main():
     else:
         main_tex = find_main(target)
         files = {rel(f, main_tex): read(f).split("\n") for f in included_files(main_tex)}
+        base = os.path.dirname(os.path.abspath(main_tex))
+        for root, _, names in os.walk(base):
+            for n in names:
+                if n.endswith(".bib"):
+                    p = os.path.join(root, n)
+                    files[rel(p, main_tex)] = read(p).split("\n")
         for cid, where, quotes in comments(review):
             m = re.search(r"([\w./-]+\.tex):(\d+)", where)
             for q in quotes:

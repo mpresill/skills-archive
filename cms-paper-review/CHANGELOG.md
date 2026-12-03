@@ -1,5 +1,15 @@
 # Changelog — cms-paper-review
 
+Authors: Matteo Presilla, with Claude (Anthropic) as co-author.
+
+## v0.3.1 (2026-12-03)
+Fixes from the v0.3 validation runs (the v0.3 runs used v0.3 without these).
+- **extract_pdf.py:** words in smaller type (abstract, affiliations) were run together ("electroweaksymmetrybreaking"), and the abstract was labelled figure text. Now uses a tighter word-gap threshold, treats only text under 80% of the body size as figure text, and moves rows of bare numbers (tick labels) to figure text.
+- **check_quotes.py:** also checks quotes in "Also at" lines, and searches .bib files for quotes from the bibliography.
+- **check_source.py:** reports packages and class files in the folder that are loaded only in commented-out lines.
+- **Authors** line in SKILL.md and every script.
+- Reviewers work in a new, empty folder.
+
 ## v0.3 (2026-12-03)
 Fixes from the v0.2 validation run.
 - **PDF locations:** `extract_pdf.py` finds paragraphs from the layout (indents, gaps, headings), labels captions and headings, and collects text inside figures into one line per page, so paragraph numbers follow the body text. Line-break hyphens are joined when the joined word occurs elsewhere in the paper.

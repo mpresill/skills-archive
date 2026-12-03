@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Mechanical scan of a paper draft for common style problems.
 
+Authors: Matteo Presilla, with Claude (Anthropic) as co-author. Part of the cms-paper-review skill
+(https://github.com/mpresill/skills-archive).
+
 Usage:
   python3 check_style.py <project folder | main.tex>      LaTeX source (follows \\input, skips comments)
   python3 check_style.py draft.txt                         text from extract_pdf.py
