@@ -28,6 +28,8 @@ Read the mode from the user's request. If none is given, ask once; if nobody can
 Optional flags the user may give:
 - `--english=american|british` (default: detect from the draft and enforce consistency).
 - `--journal=PRL|PRD|PLB|JHEP|EPJC|SciPost` (enables journal-specific checks: abstract length, nested parentheses for APS, and the SciPost list below).
+- `--max-a=N` (cap on Type A comments; default no cap, but merge repeated identical issues into one comment).
+- `--cms` is implied for CMS drafts: it turns on the [CMS only] word checks of `check_style.py`.
 
 SciPost checks (from the SciPost Physics authoring guidelines; they apply to all SciPost Physics journals). All are Type A unless marked:
 - Title fits in about two lines (roughly 150 characters).
@@ -45,30 +47,52 @@ SciPost checks (from the SciPost Physics authoring guidelines; they apply to all
 - Type B: supplementary material (data, code, analysis details) should be in a public repository and linked from the paper. Ask for it if the results depend on code or data that are not linked.
 - Type B: no length limit, but SciPost asks to keep only what is needed for peers to reproduce the work. Flag material that could be cut.
 - For a CMS paper going to SciPost, the CMS conventions still govern the draft (the guidelines say not to adapt drafts to journal style); report SciPost items as a separate "Journal requirements" list at the end, not as comments.
-- `--max-a=N` (cap on Type A comments; default no cap, but merge repeated identical issues into one comment).
 
 ## Inputs
 
-- **PDF draft** (most common). Extract text with page and line numbers: `python3 scripts/extract_pdf.py draft.pdf > draft.txt`. CMS drafts print line numbers in the margin; the script keeps them, so quote those line numbers in comments. If no line numbers are found, cite page and paragraph instead.
-- **LaTeX source** (if the user also gives the `.tex`, prefer it). Then write fixes as LaTeX, using the macros the draft already defines; for CMS drafts, the CMS macros (`\GeV`, `\pt`, `\ptmiss`, `\PW`, `\ie`, `\eg`, `\etal`, `\fbinv`, `~\cite`, `Fig.~\ref`).
-- Look at the PDF pages as images when you need to judge figures, captions, axis labels or tables.
-- **Overleaf project open in Chrome** (when you can drive the user's browser):
-  1. Read the LaTeX source, not the rendered page. Overleaf's editor only keeps the visible lines in the page, so copying the page text gives a fragment. Instead, open each `.tex` file in the editor's file tree and read the whole file from the editor with JavaScript: `document.querySelector('.cm-content').cmView.view.state.doc.toString()`. If that fails (Overleaf changes its editor from time to time), fall back to asking the user to download the source as a zip (Menu → Download → Source) or the compiled PDF, and attach it.
-  2. Save each file's text to the workspace and run `scripts/check_style.py` on it. Cite locations as `file.tex:line` from the editor's line numbers. If the user wants margin line numbers from the compiled PDF instead, ask for the PDF.
-  3. To judge figures, look at the compiled PDF in the Overleaf preview pane (screenshots), page by page.
-  4. **Do not edit the Overleaf project unless the user asks.** It is usually shared with co-authors. If asked to apply fixes, first ask the user to turn on Track changes (Review → Track changes), apply only Type A fixes they approved, one at a time, and report what was changed. Never apply Type B changes directly.
-  5. Deliver the review file as usual.
+Which input gives what (from the first validation run):
+- **PDF**: the only input that shows figures as readers see them; best for checking figures against captions. Text extraction is imperfect for exact quotes.
+- **LaTeX source**: exact quotes, notation, macros, bibliography, compile log, and what arXiv will publish with the source. Prefer it whenever it is available, together with the compiled PDF for the figures.
+- **Overleaf**: the same text as the source. Prefer the source zip (Overleaf menu, Download, Source); use the editor only when no download is possible (see below).
+
+### PDF
+- Extract the text: `python3 scripts/extract_pdf.py draft.pdf > draft.txt`. If the draft prints margin line numbers, each line is `[p3 L112] ...`: cite `L112`. If not, each paragraph is `[p3 ¶2] ...`: cite `p3, para 2`.
+- Render every page to an image (`pdftoppm -r 80 -png draft.pdf page`) and look at all of them: figures, captions, axis labels, tables, panel labels.
+- Quotes must be findable with Ctrl+F in a PDF viewer: never quote across a line break that splits a word with a hyphen, nor across subscripts. Check each quote against `pdftotext` output before delivering.
+
+### LaTeX source (single file, zip or folder)
+- Review only the files that the main file actually compiles: `\input`/`\include` lines that are not commented out. Skip text inside comments, `comment` environments and `\iffalse` blocks, except for the source check in step 2.
+- Cite locations as `file.tex:line`, one file at a time (do not number lines across files).
+- **Compile** the project if a TeX installation is available (`latexmk -pdf main.tex`, or `pdflatex` + `bibtex` + `pdflatex` twice). Read the log: undefined references or citations, "\end occurred inside a group", missing figures, overfull boxes in the text. Report real problems: broken output is Type B, typesetting glitches are Type A. Do not report warnings caused by the local TeX version (for example a `.bst` file that the local BibTeX cannot run cleanly).
+- Write fixes as LaTeX. **Use only macros that the draft defines** (`check_style.py` lists them) or standard LaTeX. If a CMS macro would help in a CMS draft, check that the draft loads it; otherwise write plain LaTeX.
+
+### Overleaf project open in Chrome (when you can drive the user's browser)
+1. Ask for the source zip first (Menu, Download, Source); with it, follow the LaTeX steps above.
+2. Without a zip: open each compiled `.tex` file from the editor's file tree and read its full text with JavaScript: `document.querySelector('.cm-content').cmView.view.state.doc.toString()`. The editor keeps only the visible lines in the page, so copying the page text gives a fragment. Script output from the page is truncated after a few hundred characters: to get a whole file out, put the text, with each line prefixed by its number, into a temporary `<article>` element on the page and read it with the page-text tool (up to about 50 000 characters); then remove the element. Save each file in the workspace under its project path, so the scripts can run on it.
+3. To check that a zip is up to date, compare a SHA-256 fingerprint of each file's editor text with the zip's copy, instead of copying the text.
+4. Look at the compiled PDF in the preview pane for figures, and at the log badge next to Recompile for warnings.
+5. **Do not edit the Overleaf project unless the user asks.** It is usually shared with co-authors. If asked to apply fixes, first ask the user to turn on Track changes, apply only Type A fixes they approved, one at a time, and report what was changed. Never apply Type B changes directly.
 
 ## Workflow
 
-1. **Extract** the text (step above). Note the paper type (PAPER or PAS), the journal if known, and the English convention.
-2. **Run the mechanical check**: `python3 scripts/check_style.py draft.txt`. It flags common guideline violations with line numbers. Treat its output as candidates: verify each in context, drop false positives, and write proper comments for the real ones.
+1. **Get the text** (see Inputs). Note the draft type, the journal if known, and the English convention.
+2. **Run the checks** that fit the input. Treat every hit as a candidate: verify it in context and drop false positives.
+   - `python3 scripts/check_style.py <project folder | main.tex | draft.txt>` (add `--cms` for a CMS draft): spelling convention, word usage, acronyms used before or without a definition, figure-reference style, LaTeX typesetting slips, macros defined by the draft.
+   - LaTeX only: `python3 scripts/check_bib.py <project>`: missing, duplicate and placeholder references, the same paper under two keys, entries without authors or identifiers.
+   - LaTeX only: `python3 scripts/check_source.py <project>`: what arXiv would publish with the source (internal notes in comments, commented-out sections, unused files). If anything is found, write one Type B comment "Source files" with the locations and suggest arxiv_latex_cleaner. Do this for every draft headed to arXiv, even when the PDF is clean.
+   - Compile (LaTeX), and look at every page image (PDF).
 3. **Read the whole draft** once for meaning before writing comments. Then go section by section:
-   - Type A: grammar, clarity, concision, jargon, consistency, formatting of figures, tables and references, and every rule in `references/cms-guidelines-checklist.md`.
+   - Type A: grammar, clarity, concision, jargon, consistency, formatting of figures, tables and references, and every rule in `references/cms-guidelines-checklist.md` that applies to this draft type.
    - Type B (only in `full` mode): see "What counts as Type B" below.
-4. **Write the comments** in the output format below, ordered by line number within each type.
-5. **Check your own fixes** before delivering: each replacement must be grammatical, must keep the meaning (in `language` mode, exactly), must not introduce a new guideline violation, and must quote the original text exactly so the authors can find it with search.
-6. **Deliver** a plain-text file `<paper-id>_review.txt` (CADI and CWR forms accept plain text) and give a three-line summary in chat: number of Type A, number of Type B, and the two or three issues that matter most.
+   - Check every figure against its caption and the text that cites it: panel labels, ranges, colours, numbers quoted in the text.
+4. **Write the comments** in the output format below, ordered by location within each type.
+5. **Check your own fixes** before delivering:
+   - each replacement is grammatical, keeps the meaning (in `language` mode, exactly), and introduces no new guideline violation;
+   - each "Original" quote is findable verbatim (check by script);
+   - proposed LaTeX uses only macros the draft defines;
+   - no fix points to text that is commented out or removed (for example "see the dataset proposed in Section 6" when that proposal is in a comment block); if the removed text is needed, say so as a Type B comment instead;
+   - before asking to drop or weaken a quantitative claim (a significance, an uncertainty, "statistically significant"), check it against the figure or table that supports it. If it may be right, ask how it was computed instead of asking to remove it.
+6. **Deliver** a plain-text file (CADI and CWR forms accept plain text). Use the file name the user gives; otherwise `<paper-id>_review.txt`. Give a three-line summary in chat: number of Type A, number of Type B, and the two or three issues that matter most.
 
 ## What counts as Type B
 
@@ -84,6 +108,8 @@ Everything that is not English, style or formatting: points about what the paper
 - Additions or removals: text, figures or tables that should be added, cut or moved.
 - Conclusions that go beyond the results; a "Conclusions" section that only repeats the paper (should be "Summary").
 - Missing essential references (previous measurements, theory predictions, tools used). **[CMS only]** CMS detector paper, trigger paper, Combine if used.
+- Reference problems: a missing, wrong, duplicate or placeholder reference ("to appear", "26XX.YYYY") is Type B; the formatting of an entry is Type A.
+- Source files: internal notes, commented-out sections or unused files that arXiv would publish with the source.
 
 ### Statistical analysis (Type B)
 
@@ -103,11 +129,11 @@ When a point can't be checked from the draft, ask for it as a question ("Please 
 
 When unsure, ask: is this only about how something is written or laid out? If yes, Type A. If fixing it changes what the paper says, shows or emphasizes, Type B.
 
-Figure **formatting** is Type A: axis labels and units, legend, CMS label, centre-of-mass energy and luminosity on the plot, **[CMS only]** "Preliminary" left in a paper CWR draft, readability in black and white, caption wording.
+Figure **formatting** is Type A: axis labels and units, legend, CMS label, centre-of-mass energy and luminosity on the plot, **[CMS only]** "Preliminary" left in a paper CWR draft, readability in black and white, caption wording (including a caption naming panels or labels that the figure does not show). A caption that disagrees with the figure's content (a different range, sample or number) is Type B.
 
 ## Output format
 
-Use this plain-text layout exactly. Line numbers are the draft's margin numbers.
+Use this plain-text layout exactly. Locations: `L45` for margin line numbers, `p5, para 2` (with the section number) for a PDF without them, `sections/intro.tex:45` for LaTeX source.
 
 ```
 Review of <paper-id or title>, draft <version if known>
@@ -123,7 +149,12 @@ Original: "<exact quote from the draft>"
 Proposed: "<exact replacement>"
 Reason: <short reason; cite the guideline section when one applies, e.g. "PubGuidelines: Word usage, 'due to'">
 
-A2. Throughout
+A2. p5, para 2 (Sec. 2.1)        <- PDF without margin numbers
+Original: "<exact quote>"
+Proposed: "<exact replacement>"
+Reason: <short reason>
+
+A3. Throughout
 Issue: "uncertainty on" is used 7 times (L88, L120, L301, ...).
 Proposed: replace with "uncertainty in" everywhere.
 Reason: PubGuidelines: Word usage.
@@ -137,7 +168,7 @@ Proposed text: "<exact replacement sentence(s), ready to paste>"
 ```
 
 Rules for comments:
-- **Quote exactly.** The original must be findable with Ctrl+F. Keep LaTeX in the quote if you are working from source.
+- **Quote exactly, one passage per "Original" line.** The original must be findable with Ctrl+F. Do not join several fragments with "..." in one quote: write one comment per passage, or a "Throughout" comment with locations. Keep LaTeX in the quote if you are working from source.
 - **One issue per comment**, unless the same fix repeats; then group it as a "Throughout" comment listing the lines.
 - **Proposed text must be complete**: a full replacement sentence or phrase, not "rephrase this".
 - **Additions** (a missing sentence, definition or reference) use `Insert after L<n>: "<text>"`.
@@ -148,7 +179,11 @@ Rules for comments:
 ## Reference files
 
 - `references/cms-guidelines-checklist.md`: condensed CMS PubComm guidelines, organized as checks. Read it before step 3.
-- `scripts/check_style.py`: mechanical scan for common violations.
-- `scripts/extract_pdf.py`: PDF to text with page and margin line numbers.
+- `scripts/extract_pdf.py`: PDF to text, with margin line numbers when the draft has them, else page and paragraph.
+- `scripts/check_style.py`: mechanical style scan for LaTeX source or extracted PDF text.
+- `scripts/check_bib.py`: bibliography check for LaTeX projects.
+- `scripts/check_source.py`: what arXiv would publish with the LaTeX source.
+- `scripts/latex_files.py`: shared helper (finds compiled files, strips comments); not run directly.
+- `tests/`: validation runs of this skill and their evaluations.
 
 The guidelines source is the CMS internal twiki page `CMS/Internal/PubGuidelines` (revision of 2026-10-27). If the user points to a newer version or to additional pages (figure guidelines, detector description, WhatCanBeQuoted), read them and let them override the checklist.
