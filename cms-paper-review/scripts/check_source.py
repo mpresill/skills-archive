@@ -52,7 +52,7 @@ def main():
             if "\\begin{comment}" in line:
                 in_comment_env = True
             commented = in_comment_env or re.match(r"^\s*%", line) or re.search(r"(?<!\\)%", line)
-            if commented and NOTE.search(line):
+            if commented and NOTE.search(line) and not re.match(r"^\s*%\s*\\(?:re)?newcommand", line):
                 n_notes += 1
                 if n_notes <= 40:
                     print(f"   {rel(f, main_tex)}:{i}: {line.strip()[:110]}")

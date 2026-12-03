@@ -1,5 +1,14 @@
 # Changelog — cms-paper-review
 
+## v0.3 (2026-12-03)
+Fixes from the v0.2 validation run.
+- **PDF locations:** `extract_pdf.py` finds paragraphs from the layout (indents, gaps, headings), labels captions and headings, and collects text inside figures into one line per page, so paragraph numbers follow the body text. Line-break hyphens are joined when the joined word occurs elsewhere in the paper.
+- **Figures:** pages rendered at 150 dpi, zoom where legends matter; for LaTeX input, render the compiled PDF and check every figure against its caption; read the compiled text for words lost in typesetting.
+- **New scripts:** `check_quotes.py` (every quote findable at its location) and `check_refs_pdf.py` (placeholder and duplicate references from a PDF's reference list).
+- **check_style.py:** skips acknowledgements, package options and figure text; starts PDF text at the abstract; ignores parts of hyphenated software names; fewer "data is" false hits; new check for words written both with and without a hyphen.
+- **check_source.py:** no longer reports commented-out macro definitions.
+- **Rules:** before calling two numbers contradictory, check they come from the same analysis and assumptions; format for the same fix at several places; PDF-only reviews ask for a source clean-up before arXiv; reviewers do not read tests/.
+
 ## v0.2 (2026-12-03)
 Fixes from the first validation run (tests/, 2026-12-03; 0 false comments in 97 graded, 10 problems in the skill).
 - **New checks:** `check_bib.py` (missing, duplicate, placeholder references; the same paper under two keys) and `check_source.py` (what arXiv publishes with the source: notes in comments, commented-out sections, unused files). New shared helper `latex_files.py`.

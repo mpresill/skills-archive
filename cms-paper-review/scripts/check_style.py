@@ -24,7 +24,7 @@ GENERAL = [
     (r"\ballows? to\b|\bpermits? to\b|\benables? to\b", "'allows to' is ungrammatical: 'allows X to be ...' / 'allows the use of'"),
     (r"\bassociated to\b", "'associated to' -> 'associated with' or 'assigned to'"),
     (r"\buncertaint(?:y|ies) on\b", "'uncertainty on' -> 'uncertainty in'"),
-    (r"\b(?:the|these|our|simulated|collision|LHC) data (?:is|was|has)\b", "'data' is plural: 'the data are/were/have'"),
+    (r"(?<!from )(?<!of )(?<!with )\b(?:the|these|our|simulated|collision|LHC) data (?:is|was|has)\b", "'data' is plural: 'the data are/were/have'"),
     (r"\bconvoluted\b", "'convoluted' -> 'convolved'"),
     (r"\bin order to\b", "concision: 'in order to' -> 'to'"),
     (r"\b(?:very good|excellent|perfect|remarkable) agreement\b", "overstated agreement: 'good agreement' or quantify"),
@@ -57,7 +57,7 @@ LATEX_ONLY = [
     (r"\\mathrm\{log\}|\\rm\s*log\b|\\mathrm\{exp\}", "use the operators \\log, \\exp"),
     (r"\{\\textsc\s|\{\\textbf\s|\{\\textit\s", "'{\\textsc X}' applies to one letter: use '\\textsc{X}' or '{\\sc X}'"),
     (r"\b(?:Two|Three|two|three) dimensional\b", "hyphenate the adjective: 'two-dimensional'"),
-    (r"[\u2011\u00ad]", "non-breaking or soft hyphen character: use a plain '-'"),
+    (r"[\u2011\u00ad]", "non-breaking or soft hyphen character: change to a plain '-' only if the compile log or PDF shows a missing glyph"),
     (r"\\cite\{[^}]*\}\(", "no space between a citation and '('"),
 ]
 A_AN = re.compile(r"\b(a)\s+((?:NLO|NNLO|LO|SM|MC|ML|NN|RNN|LHC|LEP|HL-LHC|FCC|SMEFT|EFT|MLP|R&D|S[A-Z]{1,4}|[AEFHILMNORSX][A-Z0-9]{1,5}))\b"), \
@@ -82,6 +82,10 @@ def units_latex(target):
     for f in files:
         text = strip_comments(read(f))
         for i, line in enumerate(text.split("\n"), start=1):
+            if re.search(r"\\section\*?\{Acknowledg|\\acknowledg(?:e)?ments\b|\\begin\{acknowledg", line):
+                break  # acknowledgements: funding agencies and grant codes are not the paper's acronyms
+            if re.search(r"\\(?:usepackage|documentclass|hypersetup|newcommand|renewcommand|def)\b", line):
+                continue
             if line.strip():
                 units.append((f"{rel(f, main)}:{i}", line))
     macros = re.findall(r"\\(?:re)?newcommand\*?\s*\{?\\([A-Za-z]+)\}?", strip_comments(read(main)))
@@ -91,7 +95,13 @@ def units_latex(target):
 def units_text(target):
     units = []
     loc = re.compile(r"^\[([^\]]+)\]\s?")
-    for i, line in enumerate(read(target).split("\n"), start=1):
+    lines = read(target).split("\n")
+    start = next((i for i, l in enumerate(lines) if re.search(r"\]\s*Abstract\b", l)), 0)
+    for i, line in enumerate(lines[start:], start=start + 1):
+        if "figure text]" in line:
+            continue  # axis labels and legends
+        if re.search(r"\]\s*(?:\d+\s+)?Acknowledg", line):
+            break
         m = loc.match(line)
         if m and re.match(r"(?:\d+\s+)?(?:References|Bibliography)(?:\s*$|\s+\[1\])", line[m.end():].strip()):
             break  # the reference list quotes other papers' titles
@@ -149,6 +159,18 @@ def main():
     minority = amer if nb >= na else brit
     convention = "British (-ise, -our, -lled)" if nb >= na else "American (-ize, -or, -led)"
 
+    # Compounds written both with and without a hyphen ("semi-leptonic" / "semileptonic").
+    words = defaultdict(list)
+    for where, line in units:
+        plain = re.sub(r"\\[A-Za-z]+|\$[^$]*\$|\{[^}]*\}", " ", line) if latex else line
+        for w in re.findall(r"\b[a-z]+(?:-[a-z]+)?\b", plain.lower()):
+            words[w].append(where)
+    for w in [w for w in words if "-" in w]:
+        joined = w.replace("-", "")
+        if joined in words and len(joined) > 6:
+            hits.setdefault("same word with and without a hyphen: choose one", []).append(
+                (words[w][0], f"'{w}' x{len(words[w])} vs '{joined}' x{len(words[joined])} (first at {words[joined][0]})"))
+
     # Figure references in the middle of a sentence (LaTeX only).
     if latex:
         for where, line in units:
@@ -166,6 +188,9 @@ def main():
             defined_at.setdefault(m.group(1), (idx, where))
         for m in ACRONYM.finditer(clean):
             acr = m.group(1)
+            around = clean[max(0, m.start() - 2):m.end() + 2]
+            if re.search(r"[A-Z]-" + re.escape(acr) + r"|" + re.escape(acr) + r"-[A-Z]", around):
+                continue  # part of a hyphenated name such as POWHEG-BOX-RES
             if acr in KNOWN or len(set(acr)) == 1:
                 continue
             first_use.setdefault(acr, (idx, where))

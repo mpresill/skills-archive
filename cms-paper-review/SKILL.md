@@ -56,14 +56,16 @@ Which input gives what (from the first validation run):
 - **Overleaf**: the same text as the source. Prefer the source zip (Overleaf menu, Download, Source); use the editor only when no download is possible (see below).
 
 ### PDF
-- Extract the text: `python3 scripts/extract_pdf.py draft.pdf > draft.txt`. If the draft prints margin line numbers, each line is `[p3 L112] ...`: cite `L112`. If not, each paragraph is `[p3 ¶2] ...`: cite `p3, para 2`.
-- Render every page to an image (`pdftoppm -r 80 -png draft.pdf page`) and look at all of them: figures, captions, axis labels, tables, panel labels.
-- Quotes must be findable with Ctrl+F in a PDF viewer: never quote across a line break that splits a word with a hyphen, nor across subscripts. Check each quote against `pdftotext` output before delivering.
+- Extract the text: `python3 scripts/extract_pdf.py draft.pdf > draft.txt`. If the draft prints margin line numbers, each line is `[p3 L112] ...`: cite `L112`. If not, each body paragraph is `[p3 ¶2] ...`: cite `p3, para 2`. Headings, captions and text inside figures are labelled separately (`[p3 heading]`, `[p3 caption]`, `[p3 figure text]`) and are not counted as paragraphs; cite a caption as `p3, Fig. 1 caption`.
+- Render every page to an image at 150 dpi (`pdftoppm -r 150 -png draft.pdf page`) and look at all of them: figures, captions, axis labels, tables, panel labels. Zoom in (render the page again at 300 dpi, or crop) wherever a legend, a colour or a small label matters.
+- References: `python3 scripts/check_refs_pdf.py draft.pdf` finds placeholders and the same paper cited twice from the printed reference list.
+- Quotes must be findable with Ctrl+F in a PDF viewer: never quote across subscripts, symbols or a figure. `scripts/check_quotes.py` checks this (step 5).
 
 ### LaTeX source (single file, zip or folder)
 - Review only the files that the main file actually compiles: `\input`/`\include` lines that are not commented out. Skip text inside comments, `comment` environments and `\iffalse` blocks, except for the source check in step 2.
 - Cite locations as `file.tex:line`, one file at a time (do not number lines across files).
 - **Compile** the project if a TeX installation is available (`latexmk -pdf main.tex`, or `pdflatex` + `bibtex` + `pdflatex` twice). Read the log: undefined references or citations, "\end occurred inside a group", missing figures, overfull boxes in the text. Report real problems: broken output is Type B, typesetting glitches are Type A. Do not report warnings caused by the local TeX version (for example a `.bst` file that the local BibTeX cannot run cleanly).
+- **Look at the compiled result too.** Render your compiled PDF at 150 dpi and check every figure against its caption and the text, as for PDF input. Read the compiled text (`pdftotext`) where the source is complex: a stray brace or `%` can swallow or garble words that look fine in the source (for example, a sentence that loses its first word after a figure environment).
 - Write fixes as LaTeX. **Use only macros that the draft defines** (`check_style.py` lists them) or standard LaTeX. If a CMS macro would help in a CMS draft, check that the draft loads it; otherwise write plain LaTeX.
 
 ### Overleaf project open in Chrome (when you can drive the user's browser)
@@ -80,7 +82,8 @@ Which input gives what (from the first validation run):
    - `python3 scripts/check_style.py <project folder | main.tex | draft.txt>` (add `--cms` for a CMS draft): spelling convention, word usage, acronyms used before or without a definition, figure-reference style, LaTeX typesetting slips, macros defined by the draft.
    - LaTeX only: `python3 scripts/check_bib.py <project>`: missing, duplicate and placeholder references, the same paper under two keys, entries without authors or identifiers.
    - LaTeX only: `python3 scripts/check_source.py <project>`: what arXiv would publish with the source (internal notes in comments, commented-out sections, unused files). If anything is found, write one Type B comment "Source files" with the locations and suggest arxiv_latex_cleaner. Do this for every draft headed to arXiv, even when the PDF is clean.
-   - Compile (LaTeX), and look at every page image (PDF).
+   - PDF only: `python3 scripts/check_refs_pdf.py draft.pdf` (placeholders, the same paper twice). There is no source for the arXiv source check: if the draft is headed to arXiv, add one line to the general comments asking the authors to strip comments and unused files from the source (for example with arxiv_latex_cleaner).
+   - Compile (LaTeX), and look at every page image: of the PDF given, or of your compiled PDF.
 3. **Read the whole draft** once for meaning before writing comments. Then go section by section:
    - Type A: grammar, clarity, concision, jargon, consistency, formatting of figures, tables and references, and every rule in `references/cms-guidelines-checklist.md` that applies to this draft type.
    - Type B (only in `full` mode): see "What counts as Type B" below.
@@ -88,10 +91,11 @@ Which input gives what (from the first validation run):
 4. **Write the comments** in the output format below, ordered by location within each type.
 5. **Check your own fixes** before delivering:
    - each replacement is grammatical, keeps the meaning (in `language` mode, exactly), and introduces no new guideline violation;
-   - each "Original" quote is findable verbatim (check by script);
+   - each "Original" quote is findable verbatim at its location: run `python3 scripts/check_quotes.py review.txt <project folder | draft.pdf>` and fix every problem it reports;
    - proposed LaTeX uses only macros the draft defines;
    - no fix points to text that is commented out or removed (for example "see the dataset proposed in Section 6" when that proposal is in a comment block); if the removed text is needed, say so as a Type B comment instead;
-   - before asking to drop or weaken a quantitative claim (a significance, an uncertainty, "statistically significant"), check it against the figure or table that supports it. If it may be right, ask how it was computed instead of asking to remove it.
+   - before asking to drop or weaken a quantitative claim (a significance, an uncertainty, "statistically significant"), check it against the figure or table that supports it. If it may be right, ask how it was computed instead of asking to remove it;
+   - before calling two numbers contradictory, check that they refer to the same analysis, selection, observable, luminosity and assumptions. If they come from different studies, the problem is usually presentation (a result shown in no figure, or a difference never explained): say that instead.
 6. **Deliver** a plain-text file (CADI and CWR forms accept plain text). Use the file name the user gives; otherwise `<paper-id>_review.txt`. Give a three-line summary in chat: number of Type A, number of Type B, and the two or three issues that matter most.
 
 ## What counts as Type B
@@ -172,6 +176,7 @@ Rules for comments:
 - **One issue per comment**, unless the same fix repeats; then group it as a "Throughout" comment listing the lines.
 - **Proposed text must be complete**: a full replacement sentence or phrase, not "rephrase this".
 - **Additions** (a missing sentence, definition or reference) use `Insert after L<n>: "<text>"`.
+- **The same fix at other places with different wording**: add `Also at <location>: "<original>" -> "<replacement>"` lines after `Reason:`, one per place.
 - **Keep the authors' voice.** Change only what needs changing. Do not rewrite a correct sentence because you would phrase it differently; that is noise for the authors.
 - **Do not invent physics.** If a fix needs information you do not have (a number, a reference), write the sentence with a clearly marked placeholder such as `[REF]` or `[value]`.
 - Be polite and neutral, as in a real CWR: "Please clarify...", "We suggest...".
@@ -184,6 +189,8 @@ Rules for comments:
 - `scripts/check_bib.py`: bibliography check for LaTeX projects.
 - `scripts/check_source.py`: what arXiv would publish with the LaTeX source.
 - `scripts/latex_files.py`: shared helper (finds compiled files, strips comments); not run directly.
-- `tests/`: validation runs of this skill and their evaluations.
+- `scripts/check_quotes.py`: checks that every quote in a review is findable at its location.
+- `scripts/check_refs_pdf.py`: reference-list check for PDF-only reviews.
+- `tests/`: validation runs of this skill, for its maintainers. A reviewer using the skill never needs to read them, and must not read them during a test run.
 
 The guidelines source is the CMS internal twiki page `CMS/Internal/PubGuidelines` (revision of 2026-10-27). If the user points to a newer version or to additional pages (figure guidelines, detector description, WhatCanBeQuoted), read them and let them override the checklist.
