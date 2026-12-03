@@ -99,7 +99,7 @@ def paragraphs(pdf):
                 figure_text.append(text)
                 continue
             new = (prev is None or heading or kind == "heading" or CAPTION.match(text)
-                   or l["x0"] > left + 6 and l["x1"] > right - 40 and kind != "caption"
+                   or l["x0"] > prev["x0"] + 6 and kind != "caption"
                    or l["top"] - prev["top"] > 1.6 * step or l["top"] < prev["top"] - step)
             if new and cur:
                 blocks.append((kind, cur))

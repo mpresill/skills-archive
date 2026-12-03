@@ -4,7 +4,7 @@ Authors: Matteo Presilla, with Claude (Anthropic) as co-author.
 
 ## v0.3.1 (2026-12-03)
 Fixes from the v0.3 validation runs (the v0.3 runs used v0.3 without these).
-- **extract_pdf.py:** words in smaller type (abstract, affiliations) were run together ("electroweaksymmetrybreaking"), and the abstract was labelled figure text. Now uses a tighter word-gap threshold, treats only text under 80% of the body size as figure text, and moves rows of bare numbers (tick labels) to figure text.
+- **extract_pdf.py:** words in smaller type (abstract, affiliations) were run together ("electroweaksymmetrybreaking"), and the abstract was labelled figure text. Now uses a tighter word-gap threshold, treats only text under 80% of the body size as figure text, and moves rows of bare numbers (tick labels) to figure text. Indentation is now measured against the previous line, so text with narrower margins (the abstract) is no longer split into one paragraph per line.
 - **check_quotes.py:** also checks quotes in "Also at" lines, and searches .bib files for quotes from the bibliography.
 - **check_source.py:** reports packages and class files in the folder that are loaded only in commented-out lines.
 - **Authors** line in SKILL.md and every script.
