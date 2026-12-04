@@ -94,7 +94,7 @@ Which input gives what (from the first validation run):
 4. **Write the comments** in the output format below, ordered by location within each type.
 5. **Check your own fixes** before delivering:
    - each replacement is grammatical, keeps the meaning (in `language` mode, exactly), and introduces no new guideline violation;
-   - each "Original" quote, and each quote in an "Also at" line, is findable verbatim at its location: run `python3 scripts/check_quotes.py review.txt <project folder | draft.pdf>` and fix every problem it reports;
+   - each "Original" quote, and each quote in an "Also at" line, is findable verbatim at its location: run `python3 scripts/check_quotes.py review.txt <project folder | draft.pdf>` and fix every problem it reports (a "location not checked" line means the location has no page, line or `file:line`; make it precise if you can);
    - proposed LaTeX uses only macros the draft defines;
    - no fix points to text that is commented out or removed (for example "see the dataset proposed in Section 6" when that proposal is in a comment block); if the removed text is needed, say so as a Type B comment instead;
    - before asking to drop or weaken a quantitative claim (a significance, an uncertainty, "statistically significant"), check it against the figure or table that supports it. If it may be right, ask how it was computed instead of asking to remove it;

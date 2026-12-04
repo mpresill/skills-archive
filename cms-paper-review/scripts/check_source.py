@@ -91,14 +91,25 @@ def main():
                        or os.path.basename(g) in (name, os.path.splitext(name)[0]) for g in graphics):
                     continue
             print(f"   {r}")
-    print("\n== Packages or classes in the folder that are loaded only in commented-out lines")
-    live = " ".join(strip_comments(read(f)) for f in used)
+    print("\n== Packages or classes in the folder that the compiled paper never loads")
+    local = {}
     for root, dirs, files in os.walk(folder):
         for name in files:
             if name.endswith((".sty", ".cls")):
-                stem = os.path.splitext(name)[0]
-                if not re.search(r"\\(?:usepackage|RequirePackage|documentclass)(?:\[[^\]]*\])?\{[^}]*\b" + re.escape(stem) + r"\b", live):
-                    print(f"   {os.path.relpath(os.path.join(root, name), folder)}")
+                local.setdefault(os.path.splitext(name)[0], []).append(os.path.join(root, name))
+    load = re.compile(r"\\(?:usepackage|RequirePackage|documentclass|LoadClass|LoadClassWithOptions"
+                      r"|RequirePackageWithOptions)(?:\[[^\]]*\])?\{([^}]*)\}")
+    loaded, todo = set(), [strip_comments(read(f)) for f in used]
+    while todo:  # follow the chain: a class or package may load further local packages
+        for names in load.findall(todo.pop()):
+            for stem in (s.strip() for s in names.split(",")):
+                if stem and stem not in loaded:
+                    loaded.add(stem)
+                    todo += [strip_comments(read(p)) for p in local.get(stem, [])]
+    for stem, paths in sorted(local.items()):
+        if stem not in loaded:
+            for p in paths:
+                print(f"   {os.path.relpath(p, folder)}")
     print("\nSuggestion: run arxiv_latex_cleaner on a copy of the project before uploading.")
 
 

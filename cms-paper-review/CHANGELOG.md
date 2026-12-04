@@ -11,6 +11,12 @@ Fixes from the v0.3 validation runs (the v0.3 runs used v0.3 without these).
 - Reviewers work in a new, empty folder.
 - Corrected the v0.3 example about a word lost after a figure: it was a word placed on the other side of the float, not a typesetting error.
 
+Fixes from the code review of pull request 3:
+- **check_quotes.py:** "Also at" lines with a LaTeX location (`sections/intro.tex:45`) were skipped because of the colon in the location; on the test paper this left 10 to 26 quotes per review unchecked. `L45` locations are now resolved to their page through the margin numbers. A LaTeX quote found only in a comment is reported, unless the comment is about the source files. `.bib` locations get the same line check as `.tex`. A quote whose location cannot be checked is reported as "location not checked" instead of counting as found.
+- **extract_pdf.py:** margin line numbers are found to the left of the text column, wherever the margin is, and matched to their text line by baseline (they are often in a smaller font). Before, they were found only in the outer 12% of the page.
+- **check_source.py:** follows local classes and packages that load other local packages (`\LoadClass`, `\RequirePackage`), so a package needed only through a local class is no longer suggested for removal.
+- **check_style.py:** skips only the acknowledgements (and, for PDF text, the reference list), and checks appendices that come after them. Before, it stopped at the acknowledgements.
+
 ## v0.3 (2026-12-03)
 Fixes from the v0.2 validation run.
 - **PDF locations:** `extract_pdf.py` finds paragraphs from the layout (indents, gaps, headings), labels captions and headings, and collects text inside figures into one line per page, so paragraph numbers follow the body text. Line-break hyphens are joined when the joined word occurs elsewhere in the paper.

@@ -84,9 +84,20 @@ def units_latex(target):
     units = []  # (location, line text)
     for f in files:
         text = strip_comments(read(f))
+        in_ack = False
         for i, line in enumerate(text.split("\n"), start=1):
+            # skip the acknowledgements only (funding agencies and grant codes are not the paper's
+            # acronyms); appendices and later sections are checked
             if re.search(r"\\section\*?\{Acknowledg|\\acknowledg(?:e)?ments\b|\\begin\{acknowledg", line):
-                break  # acknowledgements: funding agencies and grant codes are not the paper's acronyms
+                in_ack = True
+                continue
+            if in_ack:
+                if re.search(r"\\end\{acknowledg", line):
+                    in_ack = False
+                    continue
+                if not re.search(r"\\(?:section|chapter|appendix|part)\b", line):
+                    continue
+                in_ack = False
             if re.search(r"\\(?:usepackage|documentclass|hypersetup|newcommand|renewcommand|def)\b", line):
                 continue
             if line.strip():
@@ -100,16 +111,26 @@ def units_text(target):
     loc = re.compile(r"^\[([^\]]+)\]\s?")
     lines = read(target).split("\n")
     start = next((i for i, l in enumerate(lines) if re.search(r"\]\s*Abstract\b", l)), 0)
+    skip = False  # inside the acknowledgements or the reference list
     for i, line in enumerate(lines[start:], start=start + 1):
         if "figure text]" in line:
             continue  # axis labels and legends
-        if re.search(r"\]\s*(?:\d+\s+)?Acknowledg", line):
-            break
         m = loc.match(line)
-        if m and re.match(r"(?:\d+\s+)?(?:References|Bibliography)(?:\s*$|\s+\[1\])", line[m.end():].strip()):
-            break  # the reference list quotes other papers' titles
+        rest = line[m.end():].strip() if m else line
+        if re.search(r"\]\s*(?:\d+\s+)?Acknowledg", line):
+            skip = True  # funding agencies and grant codes are not the paper's acronyms
+            continue
+        if m and re.match(r"(?:\d+\s+)?(?:References|Bibliography)(?:\s*$|\s+\[1\])", rest):
+            skip = True  # the reference list quotes other papers' titles
+            continue
+        if skip:
+            # an appendix after the acknowledgements or the references is checked again
+            if m and "heading" in m.group(1) and re.match(r"(?:Appendix\b|[A-Z](?:\.\d+)*\.?\s+[A-Z])", rest):
+                skip = False
+            else:
+                continue
         if m:
-            units.append((m.group(1), line[m.end():]))
+            units.append((m.group(1), rest))
         elif line.strip() and not line.startswith("#"):
             units.append((f"line{i}", line))
     return units, [], False

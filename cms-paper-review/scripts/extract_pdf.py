@@ -39,15 +39,26 @@ CAPTION = re.compile(r"^(Figure|Fig\.|Table)\s*\d+[:.]")
 def margin_numbers(pdf):
     result, total_lines, numbered, increasing, last = {}, 0, 0, 0, 0
     for p_index, page in enumerate(pdf.pages, start=1):
-        rows = {}
-        for w in page.extract_words():
-            rows.setdefault(round(w["top"] / 3), []).append(w)
+        # group words into lines by baseline: margin numbers are often in a smaller font,
+        # so their tops differ from the text line's but their bottoms almost match
+        rows, last_bottom = {}, None
+        for w in sorted(page.extract_words(), key=lambda w: w["bottom"]):
+            if last_bottom is None or w["bottom"] - last_bottom > 2.5:
+                key = len(rows)
+                rows[key] = []
+            rows[key].append(w)
+            last_bottom = w["bottom"]
+        # left edge of the text column: margin numbers sit to the left of it (not at a fixed
+        # fraction of the page width, which depends on the paper's margins)
+        starts = sorted(next(w["x0"] for w in sorted(r, key=lambda w: w["x0"]) if not w["text"].isdigit())
+                        for r in rows.values() if any(not w["text"].isdigit() for w in r))
+        text_left = starts[len(starts) // 10] if starts else page.width * 0.12
         lines = []
         for key in sorted(rows):
             row = sorted(rows[key], key=lambda w: w["x0"])
             total_lines += 1
             first = row[0]
-            if first["text"].isdigit() and first["x0"] < page.width * 0.12 and len(row) > 1:
+            if first["text"].isdigit() and first["x1"] < text_left - 2 and len(row) > 1:
                 n = int(first["text"])
                 numbered += 1
                 if n > last:
