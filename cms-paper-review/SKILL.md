@@ -194,6 +194,7 @@ Rules for comments:
 - `scripts/latex_files.py`: shared helper (finds compiled files, strips comments); not run directly.
 - `scripts/check_quotes.py`: checks that every quote in a review is findable at its location.
 - `scripts/check_refs_pdf.py`: reference-list check for PDF-only reviews.
+- `BENCHMARK_PROPOSAL.md`: a proposed future benchmark against real CMS reviews (not started); for maintainers, not needed for reviews.
 - `tests/`: validation runs of this skill, for its maintainers. A reviewer using the skill never needs to read them, and must not read them during a test run.
 
 The guidelines source is the CMS internal twiki page `CMS/Internal/PubGuidelines` (revision of 2026-10-27). If the user points to a newer version or to additional pages (figure guidelines, detector description, WhatCanBeQuoted), read them and let them override the checklist.
