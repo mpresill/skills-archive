@@ -11,3 +11,4 @@ This repository is public. Never commit drafts or reviews of papers that are not
 |---|---|---|---|---|
 | 2026-12-03 | Embargoed phenomenology roadmap (details after arXiv posting) | PDF, LaTeX, Overleaf | v0.1 | 0 false in 97 graded comments; 10 fixes identified for v0.2. Run folder in `_embargoed/`. |
 | 2026-12-03 | Same embargoed paper, rerun | PDF, LaTeX | v0.2 | 75 of 76 sampled comments correct (v0.1: 64 of 71); all quotes findable; new bibliography and source checks work; coverage of key issues not improved (single run per version). |
+| 2026-12-03 | Same embargoed paper, repeated runs | PDF, LaTeX | v0.2 x3, v0.3 x3 | v0.3: 80 of 84 sampled comments correct, none false; key issues (mean of 3) LaTeX 25.7 of 31 (v0.2: 24.0), PDF 23.5 of 29 (v0.2: 22.7), smaller spread; numbers read off figures still missed. |

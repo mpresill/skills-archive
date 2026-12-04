@@ -11,8 +11,12 @@
     },
     {
       "name": "cms-paper-review",
-      "version": "0.2",
-      "status": "testing"
+      "version": "0.3.1",
+      "status": "testing",
+      "authors": [
+        "Matteo Presilla",
+        "Claude (Anthropic)"
+      ]
     }
   ]
 }

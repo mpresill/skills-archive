@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Check what a LaTeX project would publish with its source on arXiv.
 
+Authors: Matteo Presilla, with Claude (Anthropic) as co-author. Part of the cms-paper-review skill
+(https://github.com/mpresill/skills-archive).
+
 Usage: python3 check_source.py <project folder>
 
 arXiv distributes the LaTeX source, comments included. This lists:
@@ -52,7 +55,7 @@ def main():
             if "\\begin{comment}" in line:
                 in_comment_env = True
             commented = in_comment_env or re.match(r"^\s*%", line) or re.search(r"(?<!\\)%", line)
-            if commented and NOTE.search(line):
+            if commented and NOTE.search(line) and not re.match(r"^\s*%\s*\\(?:re)?newcommand", line):
                 n_notes += 1
                 if n_notes <= 40:
                     print(f"   {rel(f, main_tex)}:{i}: {line.strip()[:110]}")
@@ -88,6 +91,25 @@ def main():
                        or os.path.basename(g) in (name, os.path.splitext(name)[0]) for g in graphics):
                     continue
             print(f"   {r}")
+    print("\n== Packages or classes in the folder that the compiled paper never loads")
+    local = {}
+    for root, dirs, files in os.walk(folder):
+        for name in files:
+            if name.endswith((".sty", ".cls")):
+                local.setdefault(os.path.splitext(name)[0], []).append(os.path.join(root, name))
+    load = re.compile(r"\\(?:usepackage|RequirePackage|documentclass|LoadClass|LoadClassWithOptions"
+                      r"|RequirePackageWithOptions)(?:\[[^\]]*\])?\{([^}]*)\}")
+    loaded, todo = set(), [strip_comments(read(f)) for f in used]
+    while todo:  # follow the chain: a class or package may load further local packages
+        for names in load.findall(todo.pop()):
+            for stem in (s.strip() for s in names.split(",")):
+                if stem and stem not in loaded:
+                    loaded.add(stem)
+                    todo += [strip_comments(read(p)) for p in local.get(stem, [])]
+    for stem, paths in sorted(local.items()):
+        if stem not in loaded:
+            for p in paths:
+                print(f"   {os.path.relpath(p, folder)}")
     print("\nSuggestion: run arxiv_latex_cleaner on a copy of the project before uploading.")
 
 

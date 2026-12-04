@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Check the bibliography of a LaTeX project.
 
+Authors: Matteo Presilla, with Claude (Anthropic) as co-author. Part of the cms-paper-review skill
+(https://github.com/mpresill/skills-archive).
+
 Usage: python3 check_bib.py <project folder | main.tex>
 
 Reports: cited keys missing from the .bib files; duplicate keys; different keys

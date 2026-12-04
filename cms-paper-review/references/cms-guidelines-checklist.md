@@ -163,3 +163,5 @@ Condensed from the CMS PubComm "Guidelines for Authors" (twiki CMS/Internal/PubG
 - Check every caption against its figure: ranges, samples, panel labels, colours and numbers quoted in the text (found only by looking at the page images).
 - Check claims of the form "all", "only", "first", "order of magnitude": the draft often says something weaker elsewhere.
 - Text promised by the introduction or abstract (a roadmap, conclusions, a proposal) must exist in the compiled paper, not only in comments.
+- Read the compiled text, not only the source: a stray brace or comment can drop or garble words in the output. Missing or garbled output text is Type A. Text split around a figure is normal float placement, not a missing word.
+- Before calling two numbers inconsistent, check that they come from the same analysis and assumptions.
