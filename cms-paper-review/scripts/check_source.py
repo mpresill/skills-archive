@@ -4,7 +4,9 @@
 Authors: Matteo Presilla, with Claude (Anthropic) as co-author. Part of the cms-paper-review skill
 (https://github.com/mpresill/skills-archive).
 
-Usage: python3 check_source.py <project folder>
+Usage: python3 check_source.py <project folder | main.tex>
+
+Given a .tex file, that file is the main file and its folder is the project.
 
 arXiv distributes the LaTeX source, comments included. This lists:
 - internal notes inside comments: TODO/FIXME, reviewer initials ("% GS:"),
@@ -34,10 +36,14 @@ KEEP = (".bib", ".bst", ".sty", ".cls", ".bbl", ".latexmkrc", ".gitignore")
 
 
 def main():
-    if len(sys.argv) != 2 or not os.path.isdir(sys.argv[1]):
+    if len(sys.argv) != 2 or not (os.path.isdir(sys.argv[1]) or sys.argv[1].endswith(".tex") and os.path.isfile(sys.argv[1])):
         sys.exit(__doc__)
-    folder = sys.argv[1]
-    main_tex = find_main(folder)
+    if os.path.isdir(sys.argv[1]):
+        folder = sys.argv[1]
+        main_tex = find_main(folder)
+    else:  # the chosen main file; the folder around it is the project (useful when it holds several drafts)
+        main_tex = sys.argv[1]
+        folder = os.path.dirname(os.path.abspath(main_tex))
     used = included_files(main_tex)
     print(f"Main file: {rel(main_tex, main_tex)}; compiled .tex files: {', '.join(rel(f, main_tex) for f in used)}\n")
 

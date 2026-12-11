@@ -2,6 +2,15 @@
 
 Authors: Matteo Presilla, with Claude (Anthropic) as co-author.
 
+## v0.3.2 (2026-12-11)
+Fixes from a second check of the pull request 3 fixes, and from a review of v0.3.1 by ChatGPT.
+- **check_quotes.py:** LaTeX quotes must now match the source literally; only whitespace and line breaks may differ. Before, "datadriven" was accepted for "data-driven". PDF quotes keep the looser matching, because text extraction changes hyphens, ligatures and quotes.
+- **check_quotes.py:** a quote from commented-out text is accepted only when the review comment is about the source files or commented-out text, or when the quote itself holds the "%". Before, any comment containing the word "comment" was accepted ("This comment is about wording").
+- **check_source.py:** accepts the main `.tex` file as well as a folder, and takes the file's folder as the project. Before, a single file gave the usage message, although SKILL.md said it was accepted.
+- **check_style.py:** in a PDF with margin line numbers, an appendix after the acknowledgements or the reference list is checked again. Before, this worked only for PDFs without line numbers, because numbered lines carry no heading label.
+- **tests/regression/run_regression.py:** builds a small made-up paper and checks every problem found in the two code reviews (17 cases). The PDF cases need latexmk, pdftotext and pdfplumber, and are skipped without them. Run it after any change to the scripts.
+- On the six v0.3 review files of the embargoed test paper, check_quotes.py gives the same result as before these changes.
+
 ## v0.3.1 (2026-12-03)
 Fixes from the v0.3 validation runs (the v0.3 runs used v0.3 without these).
 - **extract_pdf.py:** words in smaller type (abstract, affiliations) were run together ("electroweaksymmetrybreaking"), and the abstract was labelled figure text. Now uses a tighter word-gap threshold, treats only text under 80% of the body size as figure text, and moves rows of bare numbers (tick labels) to figure text. Indentation is now measured against the previous line, so text with narrower margins (the abstract) is no longer split into one paragraph per line.
