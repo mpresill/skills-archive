@@ -12,12 +12,13 @@ For each comment with an "Original:" line, the quote must appear:
 - LaTeX: in the cited file, within 3 lines of the cited line ("file.tex:120");
 - PDF: on the cited page ("p5, para 2"), or for "L45" on the page that holds
   margin line 45 (or the next page, for a quote that runs over the page break).
-A LaTeX quote must be in compiled text, not in a comment, unless the comment is
-about the source files. A quote that has no checkable location is reported as
+A LaTeX quote must be in compiled text, not in a comment, unless the review comment
+is about the source files or commented-out text, or the quote itself holds the "%". A quote that has no checkable location is reported as
 "location not checked", not as found at its location.
-Comparison ignores differences in whitespace, line breaks, ligatures and typographic
-quotes, and tolerates a line-break hyphen. Run it before delivering; fix or
-shorten every quote it reports.
+A LaTeX quote must match the source literally; only whitespace and line breaks may
+differ ("datadriven" does not match "data-driven"). A PDF quote may also differ in
+ligatures, typographic quotes and dashes, and line-break hyphens, which text
+extraction changes. Run it before delivering; fix or shorten every quote it reports.
 """
 import os
 import re
@@ -31,7 +32,14 @@ from latex_files import find_main, included_files, read, rel, strip_comments  # 
 COMMENT = re.compile(r"^([AB]\d+)\.\s+(.*)$", re.M)
 
 
+def norm_tex(s):
+    """LaTeX source: the quote must be literal; only whitespace and line breaks may differ."""
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def norm(s):
+    """PDF text: also forgive what text extraction changes (ligatures, typographic quotes and
+    dashes, line-break hyphens)."""
     s = unicodedata.normalize("NFKC", s)
     for a, b in (("−", "-"), ("–", "-"), ("—", "-"), ("’", "'"), ("‘", "'"),
                  ("“", '"'), ("”", '"'), ("‑", "-")):
@@ -47,7 +55,10 @@ def comments(review):
     for k, m in enumerate(marks):
         body = text[m.end(): marks[k + 1].start() if k + 1 < len(marks) else len(text)]
         quotes = re.findall(r'^Original:\s*"(.*)"\s*$', body, re.M)
-        about_source = bool(re.search(r"source files|comment", body, re.I))
+        # a comment about the source files may quote commented-out text; the bare word "comment"
+        # is not enough ("This comment is about wording" must not qualify)
+        about_source = bool(re.search(r"\bsource files?\b|\bcomment(?:ed|s)?[- ]out\b|\bcomment (?:blocks?|environments?|lines?)\b",
+                                      m.group(2) + "\n" + body, re.I))
         if quotes:
             yield m.group(1), m.group(2).strip(), quotes, about_source
         # the location may itself hold colons ("sections/intro.tex:45"): the delimiter is the colon before the quote
@@ -121,22 +132,23 @@ def main():
 
         def at(files, name, n, nq):
             lines = files[name]
-            return nq in norm(" ".join(lines[max(0, n - 4): n + 3]))
+            return nq in norm_tex(" ".join(lines[max(0, n - 4): n + 3]))
 
         def lines_with(files, nq):
-            return [f"{f}:{i}" for f, ls in files.items() for i, l in enumerate(ls, 1) if nq and nq in norm(l)]
+            return [f"{f}:{i}" for f, ls in files.items() for i, l in enumerate(ls, 1) if nq and nq in norm_tex(l)]
 
         for cid, where, quotes, about_source in comments(review):
             m = re.search(r"([\w./-]+\.(?:tex|bib)):(\d+)", where)
             for q in quotes:
-                nq = norm(q)
+                nq = norm_tex(q)
                 if m and m.group(1) in raw:
                     name, n = m.group(1), int(m.group(2))
                     if at(live, name, n, nq):
                         found += 1
                         continue
                     if at(raw, name, n, nq):
-                        if about_source:
+                        # a quote holding an unescaped % is quoting the source itself (a % that hides a brace)
+                        if about_source or re.search(r"(?<!\\)%", q):
                             found += 1
                         else:
                             missing += 1
@@ -147,7 +159,7 @@ def main():
                     problems.append(f"{cid} ({where}): " + (f"quote is at {', '.join(elsewhere[:3])}" if elsewhere
                                                              else f'not found: "{q[:80]}"'))
                 else:
-                    hit = lines_with(live, nq) or any(nq in norm(" ".join(ls)) for ls in live.values())
+                    hit = lines_with(live, nq) or any(nq in norm_tex(" ".join(ls)) for ls in live.values())
                     if hit:
                         unchecked += 1
                         problems.append(f"{cid} ({where}): location not checked (no file:line); quote is in the paper")

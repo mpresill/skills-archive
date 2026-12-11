@@ -84,7 +84,7 @@ Which input gives what (from the first validation run):
 2. **Run the checks** that fit the input. Treat every hit as a candidate: verify it in context and drop false positives.
    - `python3 scripts/check_style.py <project folder | main.tex | draft.txt>` (add `--cms` for a CMS draft): spelling convention, word usage, acronyms used before or without a definition, figure-reference style, LaTeX typesetting slips, macros defined by the draft.
    - LaTeX only: `python3 scripts/check_bib.py <project>`: missing, duplicate and placeholder references, the same paper under two keys, entries without authors or identifiers.
-   - LaTeX only: `python3 scripts/check_source.py <project>`: what arXiv would publish with the source (internal notes in comments, commented-out sections, unused files). If anything is found, write one Type B comment "Source files" with the locations and suggest arxiv_latex_cleaner. Do this for every draft headed to arXiv, even when the PDF is clean.
+   - LaTeX only: `python3 scripts/check_source.py <project folder | main.tex>` (give the main file when the folder holds more than one draft): what arXiv would publish with the source (internal notes in comments, commented-out sections, unused files). If anything is found, write one Type B comment "Source files" with the locations and suggest arxiv_latex_cleaner. Do this for every draft headed to arXiv, even when the PDF is clean.
    - PDF only: `python3 scripts/check_refs_pdf.py draft.pdf` (placeholders, the same paper twice). There is no source for the arXiv source check: if the draft is headed to arXiv, add one line to the general comments asking the authors to strip comments and unused files from the source (for example with arxiv_latex_cleaner).
    - Compile (LaTeX), and look at every page image: of the PDF given, or of your compiled PDF.
 3. **Read the whole draft** once for meaning before writing comments. Then go section by section:
@@ -94,7 +94,7 @@ Which input gives what (from the first validation run):
 4. **Write the comments** in the output format below, ordered by location within each type.
 5. **Check your own fixes** before delivering:
    - each replacement is grammatical, keeps the meaning (in `language` mode, exactly), and introduces no new guideline violation;
-   - each "Original" quote, and each quote in an "Also at" line, is findable verbatim at its location: run `python3 scripts/check_quotes.py review.txt <project folder | draft.pdf>` and fix every problem it reports (a "location not checked" line means the location has no page, line or `file:line`; make it precise if you can);
+   - each "Original" quote, and each quote in an "Also at" line, is findable verbatim at its location (in LaTeX, character for character: a dropped hyphen counts as a difference): run `python3 scripts/check_quotes.py review.txt <project folder | main.tex | draft.pdf>` and fix every problem it reports (a "location not checked" line means the location has no page, line or `file:line`; make it precise if you can);
    - proposed LaTeX uses only macros the draft defines;
    - no fix points to text that is commented out or removed (for example "see the dataset proposed in Section 6" when that proposal is in a comment block); if the removed text is needed, say so as a Type B comment instead;
    - before asking to drop or weaken a quantitative claim (a significance, an uncertainty, "statistically significant"), check it against the figure or table that supports it. If it may be right, ask how it was computed instead of asking to remove it;
@@ -195,6 +195,6 @@ Rules for comments:
 - `scripts/check_quotes.py`: checks that every quote in a review is findable at its location.
 - `scripts/check_refs_pdf.py`: reference-list check for PDF-only reviews.
 - `BENCHMARK_PROPOSAL.md`: a proposed future benchmark against real CMS reviews (not started); for maintainers, not needed for reviews.
-- `tests/`: validation runs of this skill, for its maintainers. A reviewer using the skill never needs to read them, and must not read them during a test run.
+- `tests/`: validation runs of this skill, for its maintainers. A reviewer using the skill never needs to read them, and must not read them during a test run. After any change to a script, run `python3 tests/regression/run_regression.py`.
 
 The guidelines source is the CMS internal twiki page `CMS/Internal/PubGuidelines` (revision of 2026-10-27). If the user points to a newer version or to additional pages (figure guidelines, detector description, WhatCanBeQuoted), read them and let them override the checklist.

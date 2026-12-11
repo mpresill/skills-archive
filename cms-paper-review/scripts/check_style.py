@@ -127,6 +127,13 @@ def units_text(target):
             # an appendix after the acknowledgements or the references is checked again
             if m and "heading" in m.group(1) and re.match(r"(?:Appendix\b|[A-Z](?:\.\d+)*\.?\s+[A-Z])", rest):
                 skip = False
+            # with margin line numbers there are no heading labels ("[p9 L310] A Extra"): accept a short
+            # line "Appendix ..." or "A Title" / "A.1 Title"; the stricter pattern (no dot after a single
+            # letter) keeps reference lines such as "J. Smith, ..." skipped
+            elif (m and re.search(r"\bL\d+$", m.group(1)) and len(rest.split()) <= 10
+                  and not rest.rstrip().endswith((".", ","))
+                  and re.match(r"(?:Appendix\b|[A-Z](?:\.\d+)*\s+[A-Z][a-z])", rest)):
+                skip = False
             else:
                 continue
         if m:
